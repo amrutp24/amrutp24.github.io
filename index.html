@@ -238,8 +238,8 @@ footer button:hover{text-decoration-color:var(--mark)}
        Bedrock AgentCore, and writing Terraform providers for services that didn't
        have one.</p>
     <p>Right now (December 2026) I'm shipping releases of the Fireworks and Dataiku
-       providers, and getting <a href="https://github.com/amrutp24/terraform-aws-event-driven-sre">event-driven-sre</a>
-       ready for the Terraform Registry.</p>
+       providers. I've also just published <a href="https://registry.terraform.io/modules/amrutp24/event-driven-sre/aws/latest">event-driven-sre</a>,
+       a module that turns alerts into automated remediation on EKS.</p>
     <p>The rest of my time goes to movies and one series too many.</p>
   </div>
 
@@ -345,7 +345,7 @@ footer button:hover{text-decoration-color:var(--mark)}
 
     <h3>Terraform modules</h3>
     <div class="rows">
-      <div class="k"><a href="https://github.com/amrutp24/terraform-aws-event-driven-sre">event-driven-sre</a><small>aws</small></div>
+      <div class="k"><a href="https://registry.terraform.io/modules/amrutp24/event-driven-sre/aws/latest">event-driven-sre</a><small>aws</small></div>
       <div class="v">Turns Prometheus and Datadog alerts into automated remediation on EKS. A Step Functions runbook degrades, restarts or scales the service, checks that the alert clears, and hands off to a person if it doesn't.</div>
       <div class="k"><a href="https://registry.terraform.io/modules/amrutp24/durable-agent-pipeline/aws/latest">durable-agent-pipeline</a><small>aws</small></div>
       <div class="v">Human-in-the-loop AI agent pipeline on Lambda durable functions, including the IAM grants durable functions need.</div>
@@ -411,7 +411,7 @@ footer button:hover{text-decoration-color:var(--mark)}
       <text x="584" y="158" text-anchor="end" class="sub">scale, drain</text>
     </svg>
     </div>
-    <figcaption>The <a href="https://github.com/amrutp24/terraform-aws-event-driven-sre">event-driven-sre</a>
+    <figcaption>The <a href="https://registry.terraform.io/modules/amrutp24/event-driven-sre/aws/latest">event-driven-sre</a>
       module. The red arrow is the remediation. In a test deploy with a 30% error rate injected,
       the runbook degraded and scaled the service and the incident resolved itself in six minutes.</figcaption>
   </figure>
