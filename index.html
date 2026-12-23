@@ -237,6 +237,9 @@ footer button:hover{text-decoration-color:var(--mark)}
        eight days later. Lately I've been working with Lambda durable functions and
        Bedrock AgentCore, and writing Terraform providers for services that didn't
        have one.</p>
+    <p>Right now (December 2026) I'm shipping releases of the Fireworks and Dataiku
+       providers, and getting <a href="https://github.com/amrutp24/terraform-aws-event-driven-sre">event-driven-sre</a>
+       ready for the Terraform Registry.</p>
     <p>The rest of my time goes to movies and one series too many.</p>
   </div>
 
@@ -334,14 +337,16 @@ footer button:hover{text-decoration-color:var(--mark)}
 
     <h3>Terraform providers</h3>
     <div class="rows">
-      <div class="k"><a href="https://registry.terraform.io/providers/amrutp24/fireworks/latest">fireworks</a><small>v0.3.1</small></div>
+      <div class="k"><a href="https://registry.terraform.io/providers/amrutp24/fireworks/latest">fireworks</a><small>v0.8.0</small></div>
       <div class="v">Manages GPU inference deployments, datasets and fine-tuning jobs on Fireworks AI. It is the only Fireworks provider on the Terraform Registry.</div>
-      <div class="k"><a href="https://registry.terraform.io/providers/amrutp24/dataiku/latest">dataiku</a><small>v0.5.0</small></div>
+      <div class="k"><a href="https://registry.terraform.io/providers/amrutp24/dataiku/latest">dataiku</a><small>v0.11.0</small></div>
       <div class="v">Manages projects, code environments, connections, users and groups in a Dataiku DSS instance through the DSS public REST API.</div>
     </div>
 
     <h3>Terraform modules</h3>
     <div class="rows">
+      <div class="k"><a href="https://github.com/amrutp24/terraform-aws-event-driven-sre">event-driven-sre</a><small>aws</small></div>
+      <div class="v">Turns Prometheus and Datadog alerts into automated remediation on EKS. A Step Functions runbook degrades, restarts or scales the service, checks that the alert clears, and hands off to a person if it doesn't.</div>
       <div class="k"><a href="https://registry.terraform.io/modules/amrutp24/durable-agent-pipeline/aws/latest">durable-agent-pipeline</a><small>aws</small></div>
       <div class="v">Human-in-the-loop AI agent pipeline on Lambda durable functions, including the IAM grants durable functions need.</div>
       <div class="k"><a href="https://registry.terraform.io/modules/amrutp24/pubsub-bq-pipeline/google/latest">pubsub-bq-pipeline</a><small>google</small></div>
@@ -349,6 +354,67 @@ footer button:hover{text-decoration-color:var(--mark)}
       <div class="k"><a href="https://registry.terraform.io/modules/amrutp24/dss/aws/latest">dss</a><small>aws, google, azurerm</small></div>
       <div class="v">Runs Dataiku DSS on EC2, Compute Engine or an Azure VM, with the same inputs on each. <a href="https://registry.terraform.io/modules/amrutp24/dss-bootstrap/null/latest">dss-bootstrap</a> renders the install script they share.</div>
     </div>
+
+
+  <figure class="diagram">
+    <div class="scroll">
+    <svg viewBox="0 0 640 206" role="img" aria-label="Architecture of the event-driven-sre module">
+      <rect x="0.5" y="40.5" width="86" height="34" class="box"/>
+      <text x="43" y="56" text-anchor="middle" class="lbl">Alertmanager</text>
+      <text x="43" y="68" text-anchor="middle" class="sub">or Datadog</text>
+      <line x1="87" y1="57" x2="104" y2="57" class="ln" marker-end="url(#a)"/>
+
+      <rect x="106.5" y="40.5" width="88" height="34" class="box"/>
+      <text x="150" y="56" text-anchor="middle" class="lbl">API Gateway</text>
+      <text x="150" y="68" text-anchor="middle" class="sub">POST /webhook</text>
+      <line x1="195" y1="57" x2="212" y2="57" class="ln" marker-end="url(#a)"/>
+
+      <rect x="214.5" y="40.5" width="84" height="34" class="box"/>
+      <text x="256" y="56" text-anchor="middle" class="lbl">alert_ingest</text>
+      <text x="256" y="68" text-anchor="middle" class="sub">Lambda · validates</text>
+      <line x1="299" y1="57" x2="316" y2="57" class="ln" marker-end="url(#a)"/>
+
+      <rect x="318.5" y="40.5" width="84" height="34" class="box"/>
+      <text x="360" y="56" text-anchor="middle" class="lbl">EventBridge</text>
+      <text x="360" y="68" text-anchor="middle" class="sub">routes incidents</text>
+      <line x1="403" y1="57" x2="420" y2="57" class="ln" marker-end="url(#a)"/>
+
+      <rect x="422.5" y="40.5" width="102" height="34" class="box"/>
+      <text x="473" y="56" text-anchor="middle" class="lbl">Runbook</text>
+      <text x="473" y="68" text-anchor="middle" class="sub">Step Functions · 7 steps</text>
+      <line x1="525" y1="57" x2="542" y2="57" class="ln" marker-end="url(#a)"/>
+
+      <rect x="544.5" y="40.5" width="95" height="34" class="box"/>
+      <text x="592" y="56" text-anchor="middle" class="lbl">runbook_action</text>
+      <text x="592" y="68" text-anchor="middle" class="sub">Lambda in the VPC</text>
+
+      <line x1="360" y1="75" x2="360" y2="183" class="ln"/>
+      <line x1="360" y1="131" x2="316" y2="131" class="ln" marker-end="url(#a)"/>
+      <line x1="360" y1="183" x2="316" y2="183" class="ln" marker-end="url(#a)"/>
+      <rect x="176.5" y="116.5" width="138" height="30" class="box"/>
+      <text x="245" y="130" text-anchor="middle" class="lbl">DynamoDB</text>
+      <text x="245" y="141" text-anchor="middle" class="sub">one record per incident</text>
+      <rect x="176.5" y="168.5" width="138" height="30" class="box"/>
+      <text x="245" y="182" text-anchor="middle" class="lbl">SNS</text>
+      <text x="245" y="193" text-anchor="middle" class="sub">email and Slack</text>
+
+      <line x1="473" y1="75" x2="473" y2="100" class="ln"/>
+      <rect x="412.5" y="102.5" width="122" height="30" rx="15" class="wait"/>
+      <text x="473" y="116" text-anchor="middle" class="waitl">verify, then resolve</text>
+      <text x="473" y="127" text-anchor="middle" class="sub">or escalate to a person</text>
+
+      <rect x="544.5" y="164.5" width="95" height="34" class="box"/>
+      <text x="592" y="180" text-anchor="middle" class="lbl">EKS cluster</text>
+      <text x="592" y="192" text-anchor="middle" class="sub">your workloads</text>
+      <line x1="592" y1="75" x2="592" y2="162" class="cb" marker-end="url(#b)"/>
+      <text x="584" y="147" text-anchor="end" class="sub">degrade, restart,</text>
+      <text x="584" y="158" text-anchor="end" class="sub">scale, drain</text>
+    </svg>
+    </div>
+    <figcaption>The <a href="https://github.com/amrutp24/terraform-aws-event-driven-sre">event-driven-sre</a>
+      module. The red arrow is the remediation. In a test deploy with a 30% error rate injected,
+      the runbook degraded and scaled the service and the incident resolved itself in six minutes.</figcaption>
+  </figure>
 
     <h3>Tools</h3>
     <div class="rows">
@@ -377,6 +443,14 @@ footer button:hover{text-decoration-color:var(--mark)}
         would block creating IAM roles in every region. The tool reports this in the pull request, before the
         policy is attached.</figcaption>
     </figure>
+
+    <h3>Experiments</h3>
+    <div class="rows">
+      <div class="k"><a href="https://github.com/amrutp24/agentcore-runtime-v1-v2-cost">agentcore-runtime-v1-v2-cost</a></div>
+      <div class="v">Deploys the same agent to Bedrock AgentCore Runtime V1 and V2, sends it controlled load, and compares what each version meters and bills.</div>
+      <div class="k"><a href="https://github.com/amrutp24/agentcore-harness-reality-check">agentcore-harness-reality-check</a></div>
+      <div class="v">The code behind the "two API calls" post: the smallest agent on the AgentCore managed harness, measured and managed with Terraform.</div>
+    </div>
   </section>
 
   <section id="writing">
@@ -414,7 +488,7 @@ footer button:hover{text-decoration-color:var(--mark)}
     <h2>Contact</h2>
     <ul class="pairs">
       <li><span class="org">GitHub</span><span class="v"><a href="https://github.com/amrutp24">amrutp24</a></span></li>
-      <li><span class="org">Medium</span><span class="v"><a href="https://amruteng.medium.com">amruteng.medium.com</a></span></li>
+      <li><span class="org">Medium</span><span class="v"><a href="https://amruteng.medium.com">amruteng.medium.com</a> <span>·</span> <a href="https://amruteng.medium.com/feed">RSS</a></span></li>
       <li><span class="org">AWS Builder Center</span><span class="v"><a href="https://builder.aws.com/community/@apagidip">@apagidip</a></span></li>
       <li><span class="org">LinkedIn</span><span class="v"><a href="https://www.linkedin.com/in/amrut-pagidipally-bb4244180/">amrut-pagidipally</a></span></li>
       <li><span class="org">Credly</span><span class="v"><a href="https://www.credly.com/users/amrut-pagidipally">certification badges</a></span></li>
